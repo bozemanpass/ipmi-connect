@@ -39,7 +39,13 @@ It has been tested on the two boards I own. Other BMCs running the same firmware
 
 The console also has typed paste (send your clipboard as keystrokes), screenshots, scaling and fullscreen with keyboard lock.
 
-A Supermicro A1SRi-2558F (ASPEED AST2400 BMC, ATEN firmware 2.23 with the `iKVM__V1.69.25` viewer, TLS 1.2 web UI, "KVM SSL" on) has also been tried by a contributor: login, video (the AST2100 encoding), keyboard and power status work; see [docs/supermicro-aspeed.md](docs/supermicro-aspeed.md).
+A contributor has also tried these Supermicro boards. Login, live video and the keyboard worked on all of them; the ASPEED board is described in [docs/supermicro-aspeed.md](docs/supermicro-aspeed.md).
+
+| Board | BMC | ATEN firmware | Notes |
+| :--- | :--- | :--- | :--- |
+| A1SRi-2558F | ASPEED AST2400 | 2.23, `iKVM__V1.69.25` viewer | TLS 1.2 web UI, "KVM SSL" on, AST2100 video encoding; power status verified |
+| X9SRi-3F / X9SRE-3F | Nuvoton WPCM450 | 3.20 (2014-11-17) | Web UI on a non-default port (`host:6443`) |
+| H8SGL-F | Nuvoton WPCM450 | 3.20 | AMD Opteron board |
 
 ## How to run
 
