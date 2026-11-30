@@ -272,6 +272,37 @@ func TestClientUsesTLSWhenTheTicketNamesATLSPort(t *testing.T) {
 	}
 }
 
+// A web port on the host ("bmc:6443") belongs to the web UI only; the KVM socket is on the
+// bare host at the ticket's port.
+func TestClientDialsTheKVMPortOnTheBareHost(t *testing.T) {
+	rfbAddr, _ := fakeRFB(t)
+	c := NewClient("192.0.2.20:6443", "ADMIN", "pw")
+	c.web = newFakeWeb(t, &fakeBMCWeb{password: "pw", sid: "0123456789abcdef"})
+	var mu sync.Mutex
+	var dialed []string
+	c.dial = func(ctx context.Context, addr string) (net.Conn, error) {
+		mu.Lock()
+		dialed = append(dialed, addr)
+		mu.Unlock()
+		var d net.Dialer
+		return d.DialContext(ctx, "tcp", rfbAddr)
+	}
+	if err := c.Login(); err != nil {
+		t.Fatalf("Login: %v", err)
+	}
+	sink := &recordingSink{}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go c.Run(ctx, sink)
+
+	waitFor(t, "a decoded frame", func() bool { n, _, _, _, _ := sink.snapshot(); return n > 0 })
+	mu.Lock()
+	defer mu.Unlock()
+	if len(dialed) == 0 || dialed[0] != "192.0.2.20:5900" {
+		t.Errorf("dialed %q, want the KVM port on the bare host 192.0.2.20:5900", dialed)
+	}
+}
+
 func TestClientPowerUsesCGIWithoutASession(t *testing.T) {
 	web := &fakeBMCWeb{password: "pw", sid: "s"}
 	c := NewClient("192.0.2.20", "ADMIN", "pw")
